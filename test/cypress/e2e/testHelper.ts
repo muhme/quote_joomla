@@ -24,8 +24,8 @@ function doLogin(locale: string) {
 
   // do admin login by own (and not with joomla-cypress:doAdministratorLogin) to set locale
   cy.visit("/administrator/index.php");
-  cy.get("#mod-login-username").type(Cypress.env("username"));
-  cy.get("#mod-login-password").type(Cypress.env("password"));
+  cy.get("#mod-login-username").type(Cypress.expose("username"));
+  cy.get("#mod-login-password").type(Cypress.expose("password"));
   cy.get('#lang').select(locale, { force: true }); // "force: true" needed for Joomla 3 as element is not visible
   cy.contains('button', 'Log in').click();
 
@@ -82,7 +82,7 @@ function setOption(options, advanced = {}) {
   });
 
   // 5. reset all three advanced options to the default values (clear, respective 1 for the radio-button)
-  if (Cypress.env("joomla_version") === "3") {
+  if (Cypress.expose("joomla_version") === "3") {
     // Joomla 3 uses the Bootstrap 2.x framework for its admin UI
     cy.contains("li a", "Advanced").click();
   } else {

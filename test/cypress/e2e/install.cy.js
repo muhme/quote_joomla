@@ -11,7 +11,7 @@
 // based on npm joomla-cypress, import type definitions for Cypress object "cy"
 import "joomla-cypress";
 
-const major = parseInt(Cypress.env("joomla_version"), 10);
+const major = parseInt(Cypress.expose("joomla_version"), 10);
 
 describe(`Install Joomla ${major} and module zitat-service`, () => {
   it("Install Joomla and module zitat-service", function () {
@@ -30,21 +30,21 @@ describe(`Install Joomla ${major} and module zitat-service`, () => {
       });
 
       // 1st screen: fill sitename
-      cy.get("#jform_site_name").type(Cypress.env("sitename"));
+      cy.get("#jform_site_name").type(Cypress.expose("sitename"));
       // fill admin
-      cy.get("#jform_admin_user").type(Cypress.env("username"));
-      cy.get("#jform_admin_password").type(Cypress.env("password"));
-      cy.get("#jform_admin_password2").type(Cypress.env("password"));
-      cy.get("#jform_admin_email").type(Cypress.env("email"));
+      cy.get("#jform_admin_user").type(Cypress.expose("username"));
+      cy.get("#jform_admin_password").type(Cypress.expose("password"));
+      cy.get("#jform_admin_password2").type(Cypress.expose("password"));
+      cy.get("#jform_admin_email").type(Cypress.expose("email"));
 
       // click Next
       cy.get("a.btn.btn-primary", { timeout: 30000 }).first().click();
 
       // 2nd screen: database
-      cy.get("#jform_db_host").clear().type(Cypress.env("db_host"));
-      cy.get("#jform_db_user").type(Cypress.env("db_user"));
-      cy.get("#jform_db_pass").type(Cypress.env("db_password"));
-      cy.get("#jform_db_name").clear().type(Cypress.env("db_name"));
+      cy.get("#jform_db_host").clear().type(Cypress.expose("db_host"));
+      cy.get("#jform_db_user").type(Cypress.expose("db_user"));
+      cy.get("#jform_db_pass").type(Cypress.expose("db_password"));
+      cy.get("#jform_db_name").clear().type(Cypress.expose("db_name"));
 
       // click Next
       cy.get("a.btn.btn-primary", { timeout: 30000 }).first().click();
@@ -81,8 +81,8 @@ describe(`Install Joomla ${major} and module zitat-service`, () => {
 
       // do admin login
       cy.visit("administrator/index.php");
-      cy.get("#mod-login-username").type(Cypress.env("username"));
-      cy.get("#mod-login-password").type(Cypress.env("password"));
+      cy.get("#mod-login-username").type(Cypress.expose("username"));
+      cy.get("#mod-login-password").type(Cypress.expose("password"));
       cy.get("button.btn.btn-primary.btn-block.btn-large.login-button").click();
 
       // install module
@@ -117,21 +117,20 @@ describe(`Install Joomla ${major} and module zitat-service`, () => {
       cy.get("button.btn.btn-small.button-save").click();
     } else {
       // starting with Joomla 4 use NPM joomla-cypress
-      cy.exec("rm configuration.php", { failOnNonZeroExit: false });
 
       let config = {
         joomla_version: major,
-        sitename: Cypress.env("sitename"),
-        name: Cypress.env("name"),
-        username: Cypress.env("username"),
-        password: Cypress.env("password"),
-        email: Cypress.env("email"),
-        db_type: Cypress.env("db_type"),
-        db_host: Cypress.env("db_host"),
-        db_user: Cypress.env("db_user"),
-        db_password: Cypress.env("db_password"),
-        db_name: Cypress.env("db_name"),
-        db_prefix: Cypress.env("db_prefix"),
+        sitename: Cypress.expose("sitename"),
+        name: Cypress.expose("name"),
+        username: Cypress.expose("username"),
+        password: Cypress.expose("password"),
+        email: Cypress.expose("email"),
+        db_type: Cypress.expose("db_type"),
+        db_host: Cypress.expose("db_host"),
+        db_user: Cypress.expose("db_user"),
+        db_password: Cypress.expose("db_password"),
+        db_name: Cypress.expose("db_name"),
+        db_prefix: Cypress.expose("db_prefix"),
       };
 
       let languages = ["German", "Japanese", "Spanish", "Ukrainian"];
@@ -164,7 +163,14 @@ describe(`Install Joomla ${major} and module zitat-service`, () => {
       cy.publishModule("zitat-service.de");
 
       cy.displayModuleOnAllPages("zitat-service.de");
-      cy.setModulePosition("zitat-service.de", "sidebar-right");
+      // not using joomla-cypress setModulePosition(), as with Joomla 6.2 cy.contains() first finds the hidden <option>
+      cy.visit("administrator/index.php?option=com_modules");
+      cy.searchForItem("zitat-service.de");
+      cy.get("tr.row0 .has-context a").click();
+      cy.get("joomla-field-fancy-select").click({ force: true });
+      cy.get('.choices__item--choice[data-value="sidebar-right"]').first().click({ force: true });
+      cy.clickToolbarButton("save & close");
+      cy.checkForSystemMessage("saved");
 
       cy.doAdministratorLogout();
     }

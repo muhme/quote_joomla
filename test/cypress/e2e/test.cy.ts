@@ -10,7 +10,7 @@
 // using doAdministratorLogin() from npm joomla-cypress, but most by Cypress 'native' as also supporting Joomla 3
 import "joomla-cypress";
 import * as TestHelpers from "./testHelper";
-const major = parseInt(Cypress.env("joomla_version"), 10);
+const major = parseInt(Cypress.expose("joomla_version"), 10);
 
 describe(`Test module zitat-service.de for Joomla ${major}`, () => {
 

@@ -22,14 +22,14 @@ module.exports = defineConfig({
     baseUrl: `http://${host}:${port}/`,
     supportFile: "cypress/support/index.js",
   },
-  env: {
+  expose: {
     joomla_version: `${JOOMLA_VERSION}`,
     sitename: `Joomla ${JOOMLA_VERSION} CMS Test`,
     name: "Admin Tester",
     email: "admin@example.com",
     username: "admin",
     password: "admin12345678",
-    db_type: "MySQLi",
+    db_type: "mysqli", // option value, Joomla 6.2 changed the label to "MariaDB or MySQL (MySQLi)"
     db_host: "mysql",
     db_name: `joomla${port}`,
     db_user: "root",
