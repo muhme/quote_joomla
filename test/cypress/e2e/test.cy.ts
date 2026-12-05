@@ -54,7 +54,11 @@ describe(`Test module zitat-service.de for Joomla ${major}`, () => {
         cy.contains('h2', 'zitat-service.de').should('exist');
         if (major === 3) {
           // Joomla 3 uses the Bootstrap 2.x framework for its admin UI
-          cy.get('a[href="#attrib-advanced"]').click({ force: true }).click({ force: true });
+          // show the tab with Bootstrap 2 itself, as a click can come before the tab is initialized
+          cy.get('a[href="#attrib-advanced"]').should("exist");
+          cy.window().then((win: any) => {
+            win.jQuery('a[href="#attrib-advanced"]').tab("show");
+          });
         } else {
           cy.get(
             'div[role="tablist"] button[aria-controls="attrib-advanced"]'
