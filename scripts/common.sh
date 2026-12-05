@@ -25,6 +25,7 @@ all_versions=(3 4 5 6)
 # if version given, then check if available
 # set ${all_versions[*]} and ${versions[*]} arrays
 # set config_cypress_options from env var CYPRESS_OPTIONS or as empty string
+# set cypress_browser from env var CYPRESS_BROWSER, default chrome
 # set minor as two-number e.g. "50"
 #
 checkVersion() {
@@ -43,6 +44,9 @@ checkVersion() {
     if [ "$CYPRESS_OPTIONS" != "" ]; then
         config_cypress_options="--config $CYPRESS_OPTIONS"
     fi
+
+    # Electron is deprecated as Cypress test browser, Chrome is available in cypress/included for amd64 and arm64
+    cypress_browser="--browser ${CYPRESS_BROWSER:-chrome}"
 }
 
 #
