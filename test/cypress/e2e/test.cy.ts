@@ -240,7 +240,10 @@ describe(`Test module zitat-service.de for Joomla ${major}`, () => {
     TestHelpers.languages().forEach((lang) => {
       it(`check ${testData[lang] ? "the presence of quote for author" : "error"
         } in ${lang}`, () => {
-          TestHelpers.myVisit(`/index.php/${lang}`);
+          if (!testData[lang]) {
+            TestHelpers.stubNoQuoteFound();
+          }
+          TestHelpers.myVisit(`/index.php/${lang}`, !testData[lang]);
           cy.get("#zitat-service").should("exist");
           if (testData[lang]) {
             cy.get(".quote .source").contains(testData[lang].author);
@@ -250,6 +253,7 @@ describe(`Test module zitat-service.de for Joomla ${major}`, () => {
                 .should("have.attr", "href", testData[lang].authorLink);
             }
           } else {
+            cy.wait("@noQuoteFound");
             cy.get("#zitat-service").contains(
               "Error: No quote found for given parameters"
             );
@@ -276,7 +280,10 @@ describe(`Test module zitat-service.de for Joomla ${major}`, () => {
     TestHelpers.languages().forEach((lang) => {
       it(`check ${testData[lang] ? "the presence of quote for category" : "error"
         } in ${lang}`, () => {
-          TestHelpers.myVisit(`/index.php/${lang}`);
+          if (!testData[lang]) {
+            TestHelpers.stubNoQuoteFound();
+          }
+          TestHelpers.myVisit(`/index.php/${lang}`, !testData[lang]);
           cy.get("#zitat-service").should("exist");
           if (testData[lang]) {
             cy.get("#zitat-service .quote").should("exist");
@@ -284,6 +291,7 @@ describe(`Test module zitat-service.de for Joomla ${major}`, () => {
               .should("exist")
               .contains(testData[lang].quotation);
           } else {
+            cy.wait("@noQuoteFound");
             cy.get("#zitat-service").contains(
               "Error: No quote found for given parameters"
             );

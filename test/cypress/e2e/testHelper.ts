@@ -122,8 +122,9 @@ export { setOption };
 /**
  * do cy.visit() and check for deprecated notice
  * @param string path
+ * @param boolean expectError the module shows an expected "Error: " message
  */
-function myVisit(path) {
+function myVisit(path, expectError = false) {
   cy.visit(path);
   // wait for the body element to be available
   cy.get("body").should(($body) => {
@@ -133,8 +134,28 @@ function myVisit(path) {
     expect(text).not.to.include("Deprecated: ");
     // assert that the 'Warning: ' string is not present
     expect(text).not.to.include("Warning: ");
-    // assert that the 'Error: ' string is not present
-    expect(text).not.to.include("Error: ");
+    // assert that the 'Error: ' string is not present, if no error is expected
+    if (!expectError) {
+      expect(text).not.to.include("Error: ");
+    }
   });
 }
 export { myVisit };
+
+/**
+ * Stub the browser's quote request with the API's 404 "No quote found" answer as alias @noQuoteFound.
+ * Real 404 responses from the API server count for its fail2ban jail apache-404-probe and get the IP banned.
+ */
+function stubNoQuoteFound() {
+  cy.intercept("GET", "https://api.zitat-service.de/v1/quote_html*", {
+    statusCode: 404,
+    body: {
+      error: {
+        statusCode: 404,
+        name: "NotFoundError",
+        message: "No quote found for given parameters (stubbed in Cypress test).",
+      },
+    },
+  }).as("noQuoteFound");
+}
+export { stubNoQuoteFound };
