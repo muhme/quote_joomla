@@ -38,7 +38,7 @@ docker ps
 ```
 IMAGE                   PORTS                           NAMES
 mysql                   3306/tcp, 33060/tcp             quote_joomla_mysql
-phpmyadmin/phpmyadmin   0.0.0.0:2001->80/tcp            quote_joomla_mysqladmin
+phpmyadmin              0.0.0.0:2001->80/tcp            quote_joomla_mysqladmin
 joomla:3                0.0.0.0:2003->80/tcp            quote_joomla_3
 joomla:4                0.0.0.0:2004->80/tcp            quote_joomla_4
 joomla:5                0.0.0.0:2005->80/tcp            quote_joomla_5

@@ -22,7 +22,7 @@ services:
 
   mysqladmin:
     container_name: quote_joomla_mysqladmin
-    image: phpmyadmin/phpmyadmin
+    image: phpmyadmin # Docker Official Image, multi-arch incl. linux/arm64
     environment:
       PMA_HOST: quote_joomla_mysql
       PMA_USER: root
