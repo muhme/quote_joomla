@@ -13,11 +13,20 @@ import "joomla-cypress";
 
 const major = parseInt(Cypress.expose("joomla_version"), 10);
 
+// joomla-cypress installJoomlaMultilingualSite() waits only 30 seconds for #installCongrat after installing the
+// languages, but downloading the four language packs from downloads.joomla.org can take more than one minute
+Cypress.Commands.overwriteQuery("get", function (originalFn, selector, options = {}) {
+  if (selector === "#installCongrat") {
+    options = { ...options, timeout: 300000 };
+  }
+  return originalFn.call(this, selector, options);
+});
+
 describe(`Install Joomla ${major} and module zitat-service`, () => {
   it("Install Joomla and module zitat-service", function () {
     if (major === 3) {
       // for Joomla 3.* user Cypress 'native' installation
-      const languages = ["German", "Japanese", "Spanish", "Ukrainian"];
+      const languages = { "German": "de-DE", "Japanese": "ja-JP", "Spanish": "es-ES", "Ukrainian": "uk-UA" };
 
       // load installation page
       cy.visit("installation/index.php");
@@ -58,13 +67,19 @@ describe(`Install Joomla ${major} and module zitat-service`, () => {
       cy.get("a#instLangs.btn.btn-primary", { timeout: 30000 }).click();
 
       // 5th screen
-      languages.forEach((language) => {
-        cy.contains("label", language).click();
+      Object.keys(languages).forEach((language) => {
+        // exact match, as e.g. "German" is also contained in "German, Austria"
+        cy.contains("label", new RegExp(`^\\s*${language}\\s*$`)).click();
       });
       // click Next
       cy.get("a.btn.btn-primary", { timeout: 30000 }).first().click();
 
       // 6th screen
+      // all languages must be installed, Joomla 3 skips a failed download or installation with a message only
+      Object.values(languages).forEach((tag) => {
+        cy.get(`input[name="administratorlang"][value="${tag}"]`, { timeout: 120000 }).should("exist");
+        cy.get(`input[name="frontendlang"][value="${tag}"]`).should("exist");
+      });
       // activate multi language
       // This element <input#jform_activateMultilanguage> is not visible because it has CSS property: display: none
       // cy.get('#jform_activateMultilanguage0', { timeout: 60000, force: true }).check()

@@ -21,6 +21,8 @@ module.exports = defineConfig({
     setupNodeEvents(on, config) {},
     baseUrl: `http://${host}:${port}/`,
     supportFile: "cypress/support/index.js",
+    // quotes are loaded from the external API api.zitat-service.de, give more time than default 4 seconds
+    defaultCommandTimeout: 10000,
   },
   expose: {
     joomla_version: `${JOOMLA_VERSION}`,
